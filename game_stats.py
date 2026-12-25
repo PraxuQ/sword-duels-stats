@@ -128,11 +128,15 @@ def main():
         sys.exit("WEBHOOK_URL fehlt.")
     interval = max(60, int(os.getenv("INTERVAL_SECONDS", "300")))
     message_id = load_message_id()
+    run_once = os.getenv("RUN_ONCE") == "1"
+    failures = 0
     while True:
         wait = interval
         try:
             message_id = publish(webhook, message_id, build_embed())
             print("Aktualisiert.", flush=True)
+            if run_once:
+                return
         except urllib.error.HTTPError as err:
             # Keine URL ausgeben, sie enthält das Webhook-Geheimnis.
             print(f"HTTP-Fehler {err.code}, neuer Versuch folgt.", flush=True)
@@ -140,8 +144,11 @@ def main():
                 wait = max(interval, 600)
         except (OSError, ValueError, KeyError, IndexError) as err:
             print(f"Fehler {type(err).__name__}, neuer Versuch folgt.", flush=True)
-        if os.getenv("RUN_ONCE") == "1":
-            return
+        if run_once:
+            failures += 1
+            if failures >= 3:
+                sys.exit("Drei Versuche fehlgeschlagen.")
+            wait = 15
         time.sleep(wait)
 
 
