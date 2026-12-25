@@ -6,8 +6,10 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+
 GAME_NAME = "Sword Duels"
 UNIVERSE_ID = 10794470864
+PLACE_ID = 109539268199046
 GROUP_ID = 355845642
 
 GAMES_API = os.getenv("GAMES_API", "https://games.roblox.com")
@@ -42,6 +44,9 @@ def number(value):
 
 def build_embed():
     game = request(f"{GAMES_API}/v1/games?universeIds={UNIVERSE_ID}")["data"][0]
+    if game.get("isContentRestricted"):
+        print("Roblox liefert noch keine Daten.", flush=True)
+        game = {}
     votes = optional(lambda: request(
         f"{GAMES_API}/v1/games/votes?universeIds={UNIVERSE_ID}")["data"][0])
     members = optional(lambda: request(
@@ -65,7 +70,7 @@ def build_embed():
     ]
     embed = {
         "title": f"{GAME_NAME} | Game Stats",
-        "url": f"https://www.roblox.com/games/{game['rootPlaceId']}",
+        "url": f"https://www.roblox.com/games/{PLACE_ID}",
         "color": 0xD7263D,
         "fields": [{"name": n, "value": v, "inline": True} for n, v in fields],
         "footer": {"text": "Last update"},
