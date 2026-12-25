@@ -17,6 +17,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+# Fester Name: Roblox liefert "[Title Unavailable]", solange das Spiel nicht eingestuft ist.
+GAME_NAME = "Sword Duels"
 UNIVERSE_ID = 10794470864
 GROUP_ID = 355845642
 
@@ -75,7 +77,7 @@ def build_embed():
         ("Group members", number(members)),
     ]
     embed = {
-        "title": f"{game['name']} | Game Stats",
+        "title": f"{GAME_NAME} | Game Stats",
         "url": f"https://www.roblox.com/games/{game['rootPlaceId']}",
         "color": 0xD7263D,
         "fields": [{"name": n, "value": v, "inline": True} for n, v in fields],
@@ -89,7 +91,7 @@ def build_embed():
 
 def link_buttons(game_url):
     return [{"type": 1, "components": [
-        {"type": 2, "style": 5, "label": "Play Sword Duels",
+        {"type": 2, "style": 5, "label": f"Play {GAME_NAME}",
          "url": game_url},
         {"type": 2, "style": 5, "label": "Join our Group",
          "url": f"https://www.roblox.com/communities/{GROUP_ID}"},
