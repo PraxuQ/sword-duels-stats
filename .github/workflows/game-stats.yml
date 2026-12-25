@@ -24,8 +24,6 @@ jobs:
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           RUN_ONCE: "1"
         run: python3 game_stats.py
-
-      # Merkt sich die Nachricht, damit sie bearbeitet und nicht neu gepostet wird.
       - name: Nachrichten-ID speichern
         run: |
           if [ -n "$(git status --porcelain game_stats_message.txt)" ]; then

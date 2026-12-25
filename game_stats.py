@@ -1,13 +1,3 @@
-"""Sword Duels: Live-Statistik als Discord-Embed.
-
-Postet einmal ein Embed und bearbeitet danach immer dieselbe Nachricht.
-Braucht nur Python 3.8+, keine weiteren Pakete.
-
-Umgebungsvariablen:
-  WEBHOOK_URL       Webhook des Discord-Channels (geheim halten!)
-  MESSAGE_ID        optional: ID einer schon vom Webhook geposteten Nachricht
-  INTERVAL_SECONDS  optional: Abstand der Updates, Standard 300, mindestens 60
-"""
 import json
 import os
 import sys
@@ -16,8 +6,6 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-
-# Fester Name: Roblox liefert "[Title Unavailable]", solange das Spiel nicht eingestuft ist.
 GAME_NAME = "Sword Duels"
 UNIVERSE_ID = 10794470864
 GROUP_ID = 355845642
@@ -41,7 +29,6 @@ def request(url, method="GET", body=None):
 
 
 def optional(func):
-    """Nebenwerte dürfen fehlen, ohne dass das ganze Update ausfällt."""
     try:
         return func()
     except (OSError, ValueError, KeyError, IndexError, TypeError) as err:
@@ -115,7 +102,6 @@ def publish(webhook, message_id, embed):
             request(f"{webhook}/messages/{message_id}?with_components=true", "PATCH", body)
             return message_id
         except urllib.error.HTTPError as err:
-            # 10008 = Nachricht gelöscht. Alles andere nicht neu posten.
             if err.code != 404 or b"10008" not in err.read():
                 raise
     message_id = request(f"{webhook}?wait=true&with_components=true", "POST", body)["id"]
@@ -140,7 +126,6 @@ def main():
             if run_once:
                 return
         except urllib.error.HTTPError as err:
-            # Keine URL ausgeben, sie enthält das Webhook-Geheimnis.
             print(f"HTTP-Fehler {err.code}, neuer Versuch folgt.", flush=True)
             if err.code == 429:
                 wait = max(interval, 600)
